@@ -1,0 +1,28 @@
+name: PoC – Show GITHUB_TOKEN
+
+on:
+  workflow_dispatch:   # manual trigger
+
+permissions:
+  contents: write      # give GITHUB_TOKEN write perms so you can prove it works
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print masked token length
+        run: |
+          echo "GITHUB_TOKEN is set"
+          echo "Token length: ${#GITHUB_TOKEN}"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Use GITHUB_TOKEN to call API
+        run: |
+          echo "Fetching repo info with token..."
+          curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+               -H "Accept: application/vnd.github+json" \
+               https://api.github.com/repos/${{ github.repository }} \
+            | jq '.full_name, .private'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
